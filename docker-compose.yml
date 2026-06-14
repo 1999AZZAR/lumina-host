@@ -10,13 +10,11 @@ services:
     volumes:
       - gallery_data:/app/data
     environment:
-      - REDIS_URL=redis://redis:6379/0
-      - RATELIMIT_STORAGE_URL=redis://redis:6379/1
+      - REDIS_URL=redis://shared-redis:6379/6
+      - RATELIMIT_STORAGE_URL=redis://shared-redis:6379/7
       - DB_PATH=/app/data/gallery.db
     env_file:
       - .env
-    depends_on:
-      - redis
     restart: always
     x-casaos:
       name: "Lumina Host"
@@ -26,15 +24,12 @@ services:
       port_map: "5050"
       scheme: "http"
       index: "/"
+    networks:
+      - shared-redis-net
 
-  redis:
-    image: redis:alpine
-    ports:
-      - "6380:6379"
-    restart: always
-    volumes:
-      - redis_data:/data
+networks:
+  shared-redis-net:
+    external: true
 
 volumes:
-  redis_data:
   gallery_data:
